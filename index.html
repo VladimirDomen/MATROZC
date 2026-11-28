@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="sk" data-jazyk="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c1640">
+<title>Matematika a fyzika | Výučbové materiály k maturite</title>
+<meta name="description" content="Rozcestník výučbových materiálov z matematiky a fyziky: hodiny podľa plánu seminára s výkladom, príkladmi, úlohami s kontrolou a testami, po slovensky aj po anglicky.">
+<!-- Rozcestník pre camp.sk/MAT/ – súbor patrí do public_html/MAT/index.html.
+     Zdroj je v repozitári MATEMATIKA v nastroje/mat-rozcestnik/ (na web sa nenahráva automaticky). -->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap");
+:root{
+  --bg:#f5f4fa;--paper:#fff;--ink:#1d1830;--muted:#5d5873;--line:#e2deee;
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html[data-jazyk="sk"] [lang="en"],html[data-jazyk="en"] [lang="sk"]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:3px solid #f2c94c;outline-offset:3px;border-radius:8px}
+
+header{position:relative;overflow:hidden;color:#fff;padding:22px 16px 92px;
+  background:linear-gradient(120deg,#102342 0%,#2a1d5c 50%,#4a2378 100%)}
+header::before{content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;
+  background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.wrap{max-width:1040px;margin:0 auto;position:relative}
+.horna{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.znacka{font:700 15px var(--f-display);letter-spacing:.02em;text-decoration:none;color:#fff;opacity:.9}
+.jazyk{display:inline-flex;background:#ffffff1f;border-radius:999px;padding:3px}
+.jazyk button{border:0;background:transparent;color:#fff;font:700 13px var(--f-body);padding:6px 12px;border-radius:999px;cursor:pointer}
+.jazyk button[aria-pressed="true"]{background:#fff;color:#2a1d5c}
+.eyebrow{margin-top:44px;font:600 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#f2c94c}
+h1{font:700 clamp(32px,5vw,54px)/1.08 var(--f-display);margin:10px 0 12px;letter-spacing:-.01em}
+header p{max-width:60ch;margin:0;font-size:17px;color:#dcd6f2}
+
+main{flex:1;padding:0 16px 48px}
+.karty{max-width:1040px;margin:-64px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;position:relative}
+.karta{display:flex;flex-direction:column;background:var(--paper);border-radius:20px;overflow:hidden;text-decoration:none;color:var(--ink);
+  border:1px solid var(--line);box-shadow:0 10px 30px #1d183014;transition:transform .18s,box-shadow .18s}
+.karta:hover{transform:translateY(-4px);box-shadow:0 18px 42px #1d183026}
+.karta .pas{position:relative;height:132px;display:flex;align-items:flex-end;padding:18px 22px;color:#fff;overflow:hidden}
+.karta.mat .pas{background:linear-gradient(135deg,#7c3aed 0%,#4c1d95 100%)}
+.karta.fyz .pas{background:linear-gradient(135deg,#2563eb 0%,#1e3a8a 100%)}
+.pas .ikona{position:absolute;right:16px;top:-6px;font:700 120px/1 var(--f-display);opacity:.2;pointer-events:none}
+.pas h2{margin:0;font:700 30px/1.1 var(--f-display)}
+.telo{padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.telo p{margin:0;color:var(--muted)}
+.temy{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.temy li{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--tbg);color:var(--tc)}
+.karta.mat{--tbg:#f1eafd;--tc:#5b21b6;--ac:#6d28d9}
+.karta.fyz{--tbg:#e8effd;--tc:#1e40af;--ac:#2563eb}
+.dole{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px}
+.pocet{font:600 13px var(--f-mono);color:var(--muted)}
+.pocet b{font-size:20px;color:var(--ac)}
+.vstup{font-weight:700;color:var(--ac);white-space:nowrap}
+.karta:hover .vstup{text-decoration:underline}
+
+.info{max-width:1040px;margin:28px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.info div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
+.info b{display:block;color:var(--ink);font:600 15px var(--f-display);margin-bottom:2px}
+
+footer{text-align:center;font-size:13px;color:var(--muted);padding:18px 16px 26px}
+footer a{color:var(--muted)}
+@media(max-width:520px){header{padding-bottom:80px}.eyebrow{margin-top:30px}.pas h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.karta{transition:none}.karta:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="horna">
+      <a class="znacka" href="https://camp.sk/">camp.sk</a>
+      <div class="jazyk" role="group" aria-label="Jazyk / Language">
+        <button type="button" data-j="sk" aria-pressed="true">SK</button><button type="button" data-j="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="eyebrow"><span lang="sk">Príprava na maturitu</span><span lang="en">School-leaving exam preparation</span></div>
+    <h1><span lang="sk">Matematika a fyzika</span><span lang="en">Mathematics and physics</span></h1>
+    <p lang="sk">Výučbové materiály k seminárom: každá hodina má vlastnú stránku s výkladom, riešenými príkladmi, úlohami s okamžitou kontrolou a testom. Po slovensky aj po anglicky.</p>
+    <p lang="en">Materials for the seminars: every lesson has its own page with an explanation, worked examples, problems with instant answer checking and a quiz. In Slovak and English.</p>
+  </div>
+</header>
+
+<main>
+  <div class="karty">
+    <a class="karta mat" href="MATEMATIKA/" data-plan="MATEMATIKA/spolocne/plan.js">
+      <div class="pas"><span class="ikona" aria-hidden="true">∑</span><h2><span lang="sk">Matematika</span><span lang="en">Mathematics</span></h2></div>
+      <div class="telo">
+        <p lang="sk">Čísla a dôkazy, funkcie, výrazy, rovnice a nerovnice, goniometria, logaritmy a ďalšie témy podľa plánu seminára – s grafmi a interaktívnymi modelmi.</p>
+        <p lang="en">Numbers and proofs, functions, expressions, equations and inequalities, trigonometry, logarithms and more, following the seminar plan – with graphs and interactive models.</p>
+        <ul class="temy">
+          <li><span lang="sk">funkcie</span><span lang="en">functions</span></li>
+          <li><span lang="sk">rovnice</span><span lang="en">equations</span></li>
+          <li><span lang="sk">nerovnice</span><span lang="en">inequalities</span></li>
+          <li><span lang="sk">goniometria</span><span lang="en">trigonometry</span></li>
+        </ul>
+        <div class="dole">
+          <span class="pocet" hidden><b></b> <span lang="sk">hodín na webe</span><span lang="en">lessons online</span></span>
+          <span class="vstup"><span lang="sk">Otvoriť →</span><span lang="en">Open →</span></span>
+        </div>
+      </div>
+    </a>
+    <a class="karta fyz" href="FYZIKA/" data-plan="FYZIKA/spolocne/plan.js">
+      <div class="pas"><span class="ikona" aria-hidden="true">⚛</span><h2><span lang="sk">Fyzika</span><span lang="en">Physics</span></h2></div>
+      <div class="telo">
+        <p lang="sk">Mechanika, molekulová fyzika a termika, elektrina a magnetizmus, vlnenie, optika a jadrová fyzika – s modelmi, pokusmi, riešenými príkladmi a úlohami s kontrolou.</p>
+        <p lang="en">Mechanics, molecular and thermal physics, electricity and magnetism, waves, optics and nuclear physics – with models, experiments, worked examples and checked problems.</p>
+        <ul class="temy">
+          <li><span lang="sk">mechanika</span><span lang="en">mechanics</span></li>
+          <li><span lang="sk">elektrina</span><span lang="en">electricity</span></li>
+          <li><span lang="sk">optika</span><span lang="en">optics</span></li>
+          <li><span lang="sk">pokusy</span><span lang="en">experiments</span></li>
+        </ul>
+        <div class="dole">
+          <span class="pocet" hidden><b></b> <span lang="sk">hodín na webe</span><span lang="en">lessons online</span></span>
+          <span class="vstup"><span lang="sk">Otvoriť →</span><span lang="en">Open →</span></span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="info">
+    <div><b><span lang="sk">Podľa plánu hodín</span><span lang="en">Lesson by lesson</span></b><span lang="sk">Hodiny idú v poradí seminára a nadväzujú na seba.</span><span lang="en">Lessons follow the seminar order and build on each other.</span></div>
+    <div><b><span lang="sk">Úlohy s kontrolou</span><span lang="en">Checked problems</span></b><span lang="sk">Odpoveď sa hneď vyhodnotí, pri typickej chybe dostaneš radu.</span><span lang="en">Answers are checked instantly, with a hint for typical mistakes.</span></div>
+    <div><b><span lang="sk">Dva jazyky</span><span lang="en">Two languages</span></b><span lang="sk">Všetko po slovensky aj po anglicky, prepína sa vpravo hore.</span><span lang="en">Everything in Slovak and English – switch at the top right.</span></div>
+  </div>
+</main>
+
+<footer><a href="https://camp.sk/">camp.sk</a></footer>
+
+<script>
+(function () {
+  'use strict';
+  var KLUC = 'mat-rozcestnik-jazyk';
+  function zisti() {
+    var z = new URLSearchParams(location.search).get('lang');
+    if (z === 'sk' || z === 'en') return z;
+    try { z = localStorage.getItem(KLUC); } catch (e) { z = null; }
+    if (z === 'sk' || z === 'en') return z;
+    return /^sk|^cs/i.test(navigator.language || 'sk') ? 'sk' : 'en';
+  }
+  var karty = document.querySelectorAll('.karta');
+  function nastav(j) {
+    document.documentElement.setAttribute('data-jazyk', j);
+    document.documentElement.lang = j;
+    document.title = j === 'en' ? 'Mathematics and physics | Exam preparation materials' : 'Matematika a fyzika | Výučbové materiály k maturite';
+    document.querySelectorAll('.jazyk button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.j === j); });
+    /* zvolený jazyk sa prenesie aj na stránky predmetov */
+    karty.forEach(function (k) { k.href = k.getAttribute('href').split('?')[0] + '?lang=' + j; });
+    try { localStorage.setItem(KLUC, j); } catch (e) {}
+  }
+  document.querySelectorAll('.jazyk button').forEach(function (b) {
+    b.addEventListener('click', function () { nastav(b.dataset.j); });
+  });
+  nastav(zisti());
+  /* počet hodín, ktoré sú na webe (položky plánu s odkazom na stránku) */
+  karty.forEach(function (k) {
+    fetch(k.dataset.plan, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var n = (t.match(/\bs:\s*'[^']+\.html'/g) || []).length;
+      if (!n) return;
+      var p = k.querySelector('.pocet');
+      p.querySelector('b').textContent = n;
+      p.querySelector('[lang="sk"]').textContent = (n === 1 ? 'hodina' : n < 5 ? 'hodiny' : 'hodín') + ' na webe';
+      p.querySelector('[lang="en"]').textContent = (n === 1 ? 'lesson' : 'lessons') + ' online';
+      p.hidden = false;
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>

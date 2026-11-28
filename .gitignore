@@ -1,0 +1,7 @@
+# Repozitár MATROZC sleduje len rozcestník camp.sk/MAT/.
+# MATEMATIKA/ a FYZIKA/ sú samostatné repozitáre s vlastným nahrávaním.
+/*
+!/index.html
+!/README.md
+!/.gitignore
+!/.github/

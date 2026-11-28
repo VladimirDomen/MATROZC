@@ -1,0 +1,96 @@
+# Nahratie rozcestníka na camp.sk (https://camp.sk/MAT/)
+#
+# Spúšťa sa pri každom pushnutí do vetvy main, alebo ručne:
+# GitHub → Actions → „Nahrať na web“ → Run workflow.
+#
+# Spojenie: SFTP (šifrované) na ftp.camp.sk, účet camp.sk.MATROZC s adresárom
+# public_html/MAT. Heslo je v GitHube ako secret FTP_HESLO.
+#
+# Nahrá sa LEN index.html. Nič iné sa na serveri nemení ani nemaže
+# (priečinky MATEMATIKA/ a FYZIKA/ nahrávajú ich vlastné repozitáre).
+#
+# Poistka: workflow si na FTP účte nájde priečinok, v ktorom sú podpriečinky
+# MATEMATIKA aj FYZIKA (skúša ., MAT, public_html/MAT, www/MAT), a nahráva len doň.
+# Keď ho nenájde, skončí a nič nezmení.
+
+name: Nahrať na web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: nahravanie-na-web
+  cancel-in-progress: false
+
+jobs:
+  nahrat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SERVER: ftp.camp.sk
+      POUZIVATEL: camp.sk.MATROZC
+      LFTP_PASSWORD: ${{ secrets.FTP_HESLO }}
+
+    steps:
+      - name: Skontrolovať nastavenie
+        id: nastavenie
+        run: |
+          if [ -z "$LFTP_PASSWORD" ]; then
+            echo "::warning::Chýba secret FTP_HESLO (Settings → Secrets and variables → Actions). Nič som nenahral."
+            echo "pripravene=nie" >> "$GITHUB_OUTPUT"
+          else
+            echo "pripravene=ano" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stiahnuť repozitár
+        if: steps.nastavenie.outputs.pripravene == 'ano'
+        uses: actions/checkout@v5
+
+      - name: Nainštalovať lftp
+        if: steps.nastavenie.outputs.pripravene == 'ano'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Pripraviť pripojenie
+        if: steps.nastavenie.outputs.pripravene == 'ano'
+        run: |
+          cat > ../pripojenie.lftp <<'KONIEC'
+          set sftp:auto-confirm yes
+          set net:max-retries 2
+          set net:timeout 30
+          set cmd:fail-exit yes
+          KONIEC
+          echo "open -u $POUZIVATEL --env-password sftp://$SERVER" >> ../pripojenie.lftp
+
+      - name: Nájsť priečinok MAT na serveri
+        if: steps.nastavenie.outputs.pripravene == 'ano'
+        run: |
+          { cat ../pripojenie.lftp; echo 'pwd'; echo 'cls -1a'; } > ../koren.lftp
+          echo "Koreň FTP účtu:"
+          if ! timeout 60 lftp -f ../koren.lftp; then
+            echo "::error::Prihlásenie na $SERVER ako $POUZIVATEL zlyhalo. Skontroluj meno FTP účtu v Controlpaneli, secret FTP_HESLO a či účet nemá zapnutý FTP štít."
+            exit 1
+          fi
+          # Priečinok MAT spoznáme podľa toho, že obsahuje MATEMATIKA aj FYZIKA.
+          CIEL=''
+          for kandidat in . MAT public_html/MAT www/MAT; do
+            { cat ../pripojenie.lftp; echo "cls -1a $kandidat/"; } > ../kandidat.lftp
+            OBSAH=$(timeout 60 lftp -f ../kandidat.lftp 2>/dev/null | sed 's|/$||; s|.*/||' || true)
+            if echo "$OBSAH" | grep -qx 'MATEMATIKA' && echo "$OBSAH" | grep -qx 'FYZIKA'; then
+              CIEL="$kandidat"; break
+            fi
+          done
+          if [ -z "$CIEL" ]; then
+            echo "::error::Na FTP účte som nenašiel priečinok MAT (s podpriečinkami MATEMATIKA a FYZIKA; hľadal som ., MAT, public_html/MAT, www/MAT). Nič som nenahral."
+            exit 1
+          fi
+          echo "Rozcestník patrí do priečinka: $CIEL"
+          echo "cd \"$CIEL\"" >> ../pripojenie.lftp
+
+      - name: Nahrať index.html
+        if: steps.nastavenie.outputs.pripravene == 'ano'
+        run: |
+          { cat ../pripojenie.lftp; echo 'put index.html -o index.html'; } > ../nahrat.lftp
+          timeout 120 lftp -f ../nahrat.lftp
+          echo "Na webe je teraz rozcestník z verzie $(git rev-parse --short HEAD) — $(git log -1 --format=%s)."
